@@ -11,6 +11,9 @@ import java.util.ArrayList;
  */
 public class SeatMap {
 
+    private final String GREEN = "\033[32m";
+    private final String RED = "\033[31m";
+    private final String DEFAULT_COLOR = "\033[0m";
     private ArrayList<Ticket> ticketsBooked;
 
     public SeatMap(ArrayList<Ticket> ticketsBooked) {
@@ -18,8 +21,8 @@ public class SeatMap {
     }
 
     public void showSeatMap(int steerageBookings, int coachBookings, int STEERAGE_CAPACITY, int COACH_CAPACITY) {
-        String firstClassSeat = seatTaken("FIRST") ? "[X]" : "[F]"; // Ternary operator. If the seat is taken, show "[X]". Otherwise, show "[F]"
-        String captainSeat = seatTaken("CAPTAIN") ? "[X]" : "[C]";
+        String firstClassSeat = seatTaken("FIRST") ? unavailableSeat("[X]") : availableSeat("[F]"); // Ternary operator. If the seat is taken, show "[X]". Otherwise, show "[F]"
+        String captainSeat = seatTaken("CAPTAIN") ? unavailableSeat("[X]") : availableSeat("[C]");
         System.out.println("------------- Seat Map -------------");
         // I chose to show how many tickets are available rather than how many were sold.
         // I don't think a customer would care how many tickets we sold, but they might want to know how many are left.
@@ -42,10 +45,18 @@ public class SeatMap {
 
     private String seatFormat(String seatCode) {
         if (seatTaken(seatCode)) {
-            return "[XX]";
+            return unavailableSeat("[XX]");
         } else {
-            return "[" + seatCode + "]";
+            return availableSeat("[" + seatCode + "]");
         }
+    }
+
+    private String availableSeat(String seatText) {
+        return GREEN + seatText + DEFAULT_COLOR;
+    }
+
+    private String unavailableSeat(String seatText) {
+        return RED + seatText + DEFAULT_COLOR;
     }
 
     public boolean seatTaken(String seatCode) {
