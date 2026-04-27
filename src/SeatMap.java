@@ -20,6 +20,7 @@ public class SeatMap {
     public void showSeatMap(int steerageBookings, int coachBookings, int STEERAGE_CAPACITY, int COACH_CAPACITY) {
         String firstClassSeat = seatTaken("FIRST") ? "[X]" : "[F]"; // Ternary operator. If the seat is taken, show "[X]". Otherwise, show "[F]"
         String captainSeat = seatTaken("CAPTAIN") ? "[X]" : "[C]";
+        System.out.println("------------- Seat Map -------------");
         // I chose to show how many tickets are available rather than how many were sold.
         // I don't think a customer would care how many tickets we sold, but they might want to know how many are left.
         System.out.println("Steerage tickets available: " + (STEERAGE_CAPACITY - steerageBookings));
@@ -35,6 +36,7 @@ public class SeatMap {
         System.out.println(" \\  | " + seatFormat("B1") + " " + seatFormat("B2") + " " + seatFormat("B3") + " " + seatFormat("B4") + " " + seatFormat("B5") + " " + seatFormat("B6") + " " + seatFormat("B7"));
         System.out.println("  \\ | " + seatFormat("A1") + " " + seatFormat("A2") + " " + seatFormat("A3") + " " + seatFormat("A4") + " " + seatFormat("A5") + " " + seatFormat("A6") + " " + seatFormat("A7"));
         System.out.println("    -----------------------**-----------");
+        System.out.println("------------------------------------");
 
     }
 

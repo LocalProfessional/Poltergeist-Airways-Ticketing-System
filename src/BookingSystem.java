@@ -24,15 +24,14 @@ public class BookingSystem {
     private int coachBookings = 0;
     private final int STEERAGE_CAPACITY = 493;
     private final int COACH_CAPACITY = 200;
+    private final int HEADER_WIDTH = 40;
     private boolean running = true;
 
     public void run() {
 
         do {
             clrScreen();
-            System.out.println("Thank you for choosing Poltergeist Airways!");
-            printDateAndTime();
-            System.out.println();
+            printHeader();
             mainMenu();
 
             if (running) {
@@ -44,7 +43,15 @@ public class BookingSystem {
     }
 
     public void clrScreen() {
-        System.out.println("\033[2J\033[1;1H");
+        System.out.print("\033[2J\033[1;1H");
+    }
+
+    private void printHeader() {
+        System.out.println("========================================");
+        System.out.println("         POLTERGEIST AIRWAYS");
+        printDateAndTime();
+        System.out.println("========================================");
+        System.out.println();
     }
 
     public void printDateAndTime() {
@@ -54,13 +61,14 @@ public class BookingSystem {
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MMMM d, yyyy");
         DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("hh:mm a");
         String dateAndTime = today.format(dateFormatter) + " - " + now.format(timeFormatter);
-        System.out.println(dateAndTime);
+        int leftPadding = (HEADER_WIDTH - dateAndTime.length()) / 2;
+        System.out.println(" ".repeat(leftPadding) + dateAndTime);
     }
 
     public void mainMenu() {
         System.out.println("MAIN MENU");
-        System.out.println("1. Book a flight"); // "Add a ticket"
-        System.out.println("2. Check flight status"); // Display seat map
+        System.out.println("1. Book a flight");
+        System.out.println("2. Check flight status");
         System.out.println("3. Exit" + "\n");
         int choice = getMenuChoice();
 
@@ -69,10 +77,13 @@ public class BookingSystem {
                 addNewTicket();
                 break;
             case 2:
+                clrScreen();
+                printHeader();
                 seatMap.showSeatMap(steerageBookings, coachBookings, STEERAGE_CAPACITY, COACH_CAPACITY);
                 break;
             case 3:
                 clrScreen();
+                printHeader();
                 System.out.println("Thank you for flying Poltergeist Airways!");
                 running = false;
                 break;
@@ -84,7 +95,7 @@ public class BookingSystem {
      */
     public int getMenuChoice() {
         while (true) {
-            System.out.print("Enter here: ");
+            System.out.print("Enter choice: ");
             String userInput = scnr.nextLine().strip();
             try {
                 int choice = Integer.parseInt(userInput);
@@ -101,7 +112,13 @@ public class BookingSystem {
 
     private void addNewTicket() {
         clrScreen();
+        printHeader();
+        System.out.println("BOOK A FLIGHT");
+        System.out.println();
         pickFlight();
+
+        clrScreen();
+        printHeader();
         int classChoice = getClassChoice();
         Ticket newTicket;
         switch (classChoice) {
@@ -163,10 +180,10 @@ public class BookingSystem {
     }
 
     public int pickFlight() {
-        System.out.print("\nEnter a destination to search your options: ");
+        System.out.print("Enter a destination to search your options: ");
         scnr.nextLine();// At Poltergeist Airways, we don't believe passengers like choice. That's why we only offer one flight, which is given no matter what is entered here.
-        System.out.println("SEARCH RESULTS:");
-        System.out.println("1. Poltergeist Airways Flight 1282");
+        System.out.println("\nSEARCH RESULTS:\n");
+        System.out.println("1. Poltergeist Airways Flight 1282\n");
         while (true) {
             System.out.print("Enter your choice: ");
             String userInput = scnr.nextLine().strip();
@@ -185,14 +202,14 @@ public class BookingSystem {
 
     public int getClassChoice() {
         while (true) {
-            System.out.println("Please choose your travel class:");
+            System.out.println("Please choose your travel class:\n");
             System.out.println("1. Steerage");
             System.out.println("2. Coach");
             System.out.println("3. Business");
             System.out.println("4. Premium");
             System.out.println("5. First");
             System.out.println("6. Captain");
-            System.out.print("\nEnter here: ");
+            System.out.print("\nEnter choice: ");
             String userInput = scnr.nextLine().strip();
             try {
                 int choice = Integer.parseInt(userInput);
@@ -346,7 +363,7 @@ public class BookingSystem {
     }
 
     private void printReceipt(Ticket newTicket) {
-        System.out.println("\nTicket Summary");
+        System.out.println("\n----------- Ticket Summary -----------");
         System.out.println("Class: " + newTicket.getPassengerClass());
         System.out.println("Class price: $" + newTicket.getClassPrice());
 
@@ -368,6 +385,7 @@ public class BookingSystem {
         System.out.println("Oxygen fee: $1000");
         System.out.println("Value added tax: $1500");
 
-        System.out.println("\nTOTAL: $" + newTicket.calculateTotalPrice());
+        System.out.println("--------------------------------------");
+        System.out.println("TOTAL: $" + newTicket.calculateTotalPrice());
     }
 }
