@@ -4,10 +4,15 @@ import java.util.Scanner;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * The BookingSystem class controls the main ticketing workflow.
+ * It handles the menu, passenger prompts, ticket creation, seat selection, and receipts.
+ */
 public class BookingSystem {
 
     private final Scanner scnr = new Scanner(System.in);
     private ArrayList<Ticket> ticketsBooked = new ArrayList<>();
+    private SeatMap seatMap = new SeatMap(ticketsBooked);
     private int steerageBookings = 0;
     private int coachBookings = 0;
     private final int STEERAGE_CAPACITY = 493;
@@ -18,6 +23,16 @@ public class BookingSystem {
     private final int CAPTAIN_CAPACITY = 1;
     private boolean running = true;
 
+    /**
+     * The BookingSystem constructor creates a new booking system.
+     * The ticket list and seat map start empty when the program begins.
+     */
+    public BookingSystem() {
+    }
+
+    /**
+     * The run method keeps the program running until the user chooses to exit.
+     */
     public void run() {
 
         do {
@@ -33,10 +48,16 @@ public class BookingSystem {
 
     }
 
+    /**
+     * The clrScreen method clears the terminal screen.
+     */
     public void clrScreen() {
         System.out.println("\033[2J\033[1;1H");
     }
 
+    /**
+     * The printTime method prints the current time.
+     */
     public void printTime() {
         LocalTime now = LocalTime.now();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("hh:mm a");
@@ -44,6 +65,9 @@ public class BookingSystem {
         System.out.println(theTime);
     }
 
+    /**
+     * The mainMenu method displays the main menu and sends the user to the selected option.
+     */
     public void mainMenu() {
         System.out.println("MAIN MENU");
         System.out.println("1. Book a flight"); // "Add a ticket"
@@ -56,7 +80,7 @@ public class BookingSystem {
                 addNewTicket();
                 break;
             case 2:
-                showSeatMap();
+                seatMap.showSeatMap(steerageBookings, coachBookings, STEERAGE_CAPACITY, COACH_CAPACITY);
                 break;
             case 3:
                 clrScreen();
@@ -67,7 +91,9 @@ public class BookingSystem {
     }
 
     /**
-     * Handles user input for mainMenu
+     * The getMenuChoice method handles user input for mainMenu.
+     *
+     * @return the valid menu choice entered by the user
      */
     public int getMenuChoice() {
         while (true) {
@@ -86,6 +112,11 @@ public class BookingSystem {
         }
     }
 
+    /**
+     * The addNewTicket method walks the user through buying a ticket.
+     * It creates the correct ticket type, handles options, assigns seats when needed,
+     * and stores the finished ticket.
+     */
     private void addNewTicket() {
         clrScreen();
         pickFlight();
@@ -139,11 +170,20 @@ public class BookingSystem {
         printReceipt(newTicket);
     }
 
+    /**
+     * The pause method waits for the user to press Enter before continuing.
+     */
     private void pause() {
         System.out.print("\nPress Enter to continue...");
         scnr.nextLine();
     }
 
+    /**
+     * The pickFlight method asks the user to pick a flight.
+     * Poltergeist Airways only has one flight, because passengers do not need choices.
+     *
+     * @return the selected flight number choice
+     */
     public int pickFlight() {
         System.out.print("\nEnter a destination to search your options: ");
         scnr.nextLine();// At Poltergeist Airways, we don't believe passengers like choice. That's why we only offer one flight, which is given no matter what is entered here.
@@ -165,6 +205,11 @@ public class BookingSystem {
         }
     }
 
+    /**
+     * The getClassChoice method asks the user which passenger class they want.
+     *
+     * @return the valid passenger class choice entered by the user
+     */
     public int getClassChoice() {
         while (true) {
             System.out.println("Please choose your travel class:");
@@ -189,6 +234,11 @@ public class BookingSystem {
         }
     }
 
+    /**
+     * The pickOptions method asks the user about each available option for the ticket.
+     *
+     * @param newTicket the ticket currently being purchased
+     */
     private void pickOptions(Ticket newTicket) {
         String[] options = newTicket.getOptions();
 
@@ -206,6 +256,13 @@ public class BookingSystem {
         }
     }
 
+    /**
+     * The pickSeat method assigns a seat when the selected passenger class has seating.
+     * It also makes sure the selected seat is allowed for the ticket class and not already taken.
+     *
+     * @param newTicket the ticket currently being purchased
+     * @return true if the ticket can continue being booked, and false if the class is sold out
+     */
     private boolean pickSeat(Ticket newTicket) {
 
         if (newTicket instanceof SteerageTicket || newTicket instanceof CoachTicket) {
@@ -213,7 +270,7 @@ public class BookingSystem {
         }
 
         if (newTicket instanceof FirstTicket) {
-            if (seatTaken("FIRST")) {
+            if (seatMap.seatTaken("FIRST")) {
                 System.out.println("Sorry, First is sold out.");
                 return false;
             }
@@ -223,7 +280,7 @@ public class BookingSystem {
         }
 
         if (newTicket instanceof CaptainTicket) {
-            if (seatTaken("CAPTAIN")) {
+            if (seatMap.seatTaken("CAPTAIN")) {
                 System.out.println("Sorry, Captain is sold out.");
                 return false;
             }
@@ -232,28 +289,28 @@ public class BookingSystem {
             return true;
         }
 
-        if (newTicket instanceof BusinessTicket && !businessSeatAvailable()) {
+        if (newTicket instanceof BusinessTicket && !seatMap.businessSeatAvailable()) {
             System.out.println("Sorry, Business is sold out.");
             return false;
         }
 
-        if(newTicket instanceof PremiumTicket && !premiumSeatAvailable()) {
+        if(newTicket instanceof PremiumTicket && !seatMap.premiumSeatAvailable(newTicket)) {
             System.out.println("Sorry, Premium is sold out.");
             return false;
         }
 
         System.out.println("\nSelect an available " + newTicket.getPassengerClass() + " seat: ");
-        showSeatMap();
+        seatMap.showSeatMap(steerageBookings, coachBookings, STEERAGE_CAPACITY, COACH_CAPACITY);
 
         while (true) {
             System.out.print("Enter seat code: ");
             String chosenSeat = scnr.nextLine().strip().toUpperCase();
 
-            if (newTicket instanceof BusinessTicket && !isBusinessSeat(chosenSeat)) {
+            if (newTicket instanceof BusinessTicket && !seatMap.isBusinessSeat(chosenSeat)) {
                 System.out.println("Business passengers may only choose middle seats B or E.");
-            } else if (newTicket instanceof PremiumTicket && !isPremiumSeat(chosenSeat)) {
-                System.out.println("Premium passengers may only choose seats A, C, D or F.");
-            } else if (seatTaken(chosenSeat)) {
+            } else if (newTicket instanceof PremiumTicket && !seatMap.isPremiumSeat(chosenSeat, newTicket)) {
+                System.out.println("Premium passengers may only choose seats A, C, D or F unless they selected the Middle Seat option.");
+            } else if (seatMap.seatTaken(chosenSeat)) {
                 System.out.println("The seat you selected is taken. If you require assistance reading, please ask an associate for assistance.");
             } else {
                 newTicket.setSeatCode(chosenSeat);
@@ -267,19 +324,11 @@ public class BookingSystem {
         }
     }
 
-    private boolean isBusinessSeat(String seatCode) {
-        return seatCode.matches("[BE][1-7]"); // Uses the .matches method built into the String class. Returns a boolean: true if the seat code matches the format of starting with B or E, and ending in 1 through 7.
-    }
-
-    private boolean isPremiumSeat(String seatCode) {
-        return seatCode.matches("[ACDF][1-7]"); // Using the .matches method, return true if the seat code starts in A, C, D or F and ends in 1 thorugh 7
-    }
-
     /**
      * The getYesOrNo method gets simple yes or no input from the user
      *
-     * @param <prompt> <The question to ask the user>
-     * @return <Returns true for yes, and false for no>
+     * @param prompt the question to ask the user
+     * @return true for yes, and false for no
      */
     private boolean getYesOrNo(String prompt) {
         while (true) {
@@ -296,79 +345,11 @@ public class BookingSystem {
         }
     }
 
-    private void showSeatMap() {
-        String firstClassSeat = seatTaken("FIRST") ? "[X]" : "[F]"; // Ternary operator. If the seat is taken, show "[X]". Otherwise, show "[F]"
-        String captainSeat = seatTaken("CAPTAIN") ? "[X]" : "[C]";
-        // I chose to show the how many tickets are available rather than how many were sold. I don't think a customer would care how many tickets we sold, but they might want to know how many are left. 
-        System.out.println("Steerage tickets available: " + (STEERAGE_CAPACITY - steerageBookings)); 
-        System.out.println("Coach tickets available: " + (COACH_CAPACITY - coachBookings));
-        System.out.println();
-
-        // The following outputs the map with the help of the seatFormat method
-        System.out.println("  -----------------------**-----------");
-        System.out.println("/ | " + seatFormat("F1") + " " + seatFormat("F2") + " " + seatFormat("F3") + " " + seatFormat("F4") + " " + seatFormat("F5") + " " + seatFormat("F6") + " " + seatFormat("F7"));
-        System.out.println("/ | " + seatFormat("E1") + " " + seatFormat("E2") + " " + seatFormat("E3") + " " + seatFormat("E4") + " " + seatFormat("E5") + " " + seatFormat("E6") + " " + seatFormat("E7"));
-        System.out.println(firstClassSeat + " | " + seatFormat("D1") + " " + seatFormat("D2") + " " + seatFormat("D3") + " " + seatFormat("D4") + " " + seatFormat("D5") + " " + seatFormat("D6") + " " + seatFormat("D7"));
-        System.out.println();
-        System.out.println(captainSeat + " | " + seatFormat("C1") + " " + seatFormat("C2") + " " + seatFormat("C3") + " " + seatFormat("C4") + " " + seatFormat("C5") + " " + seatFormat("C6") + " " + seatFormat("C7"));
-        System.out.println("\\ | " + seatFormat("B1") + " " + seatFormat("B2") + " " + seatFormat("B3") + " " + seatFormat("B4") + " " + seatFormat("B5") + " " + seatFormat("B6") + " " + seatFormat("B7"));
-        System.out.println("\\ | " + seatFormat("A1") + " " + seatFormat("A2") + " " + seatFormat("A3") + " " + seatFormat("A4") + " " + seatFormat("A5") + " " + seatFormat("A6") + " " + seatFormat("A7"));
-        System.out.println("  -----------------------**-----------");
-
-    }
-
     /**
-     * The seatFormat method formats seat codes to be displayed in the seat map
+     * The printReceipt method prints the final ticket summary and total price.
      *
-     * @param <seatCode> <The seat to display>
-     * @return <Returns the formatted string for use on the map>
+     * @param newTicket the ticket that was just purchased
      */
-    private String seatFormat(String seatCode) {
-        if (seatTaken(seatCode)) {
-            return "[XX]";
-        } else {
-            return "[" + seatCode + "]";
-        }
-    }
-
-    /**
-     * The seatTaken method verifies whether a given seat is taken.
-     *
-     * @param <seatCode> <The seat to check>
-     * @return <Returns true if the seat is taken, and false if not>
-     */
-    private boolean seatTaken(String seatCode) {
-        for (Ticket ticket : ticketsBooked) {
-            if (seatCode.equals(ticket.getSeatCode())) {
-                return true;
-            }
-        }
-        // If the end of the ticketsBooked ArrayList is reached without returning, then the seat is open
-        return false;
-    }
-
-    private boolean businessSeatAvailable() {
-        for (char row : new char[] {'B', 'E'}) {
-            for (int number = 1; number <= 7; number++) {
-                if(!seatTaken("" + row + number)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    private boolean premiumSeatAvailable() {
-        for (char row : new char[] {'A', 'C', 'D', 'F'}) {
-            for (int number = 1; number <= 7; number++) {
-                if(!seatTaken("" + row + number)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
     private void printReceipt(Ticket newTicket) {
     System.out.println("\nTicket Summary");
     System.out.println("Class: " + newTicket.getPassengerClass());
