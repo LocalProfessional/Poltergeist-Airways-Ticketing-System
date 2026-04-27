@@ -1,7 +1,7 @@
 
-public class Premium extends Ticket {
+public class PremiumTicket extends Ticket {
 
-    public Premium() {
+    public PremiumTicket() {
         super("Premium", 30);
         this.optionalExtras = new String[]{"Additional Carry-on", "Middle Seat"};
     }

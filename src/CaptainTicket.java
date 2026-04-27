@@ -1,6 +1,6 @@
-public class Captain extends Ticket {
+public class CaptainTicket extends Ticket {
 
-    public Captain() {
+    public CaptainTicket() {
         super("Captain", 70);
         this.optionalExtras = new String[] {"YouTube"};
     }

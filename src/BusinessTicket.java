@@ -1,7 +1,7 @@
 
-public class Business extends Ticket {
+public class BusinessTicket extends Ticket {
 
-    public Business() {
+    public BusinessTicket() {
         super("Business", 20);
         this.optionalExtras = new String[]{"Additional Carry-on"};
     }
