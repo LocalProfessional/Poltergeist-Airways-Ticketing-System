@@ -53,11 +53,9 @@ public class BookingSystem {
 
         switch (choice) {
             case 1:
-                System.out.println("Chose 1");
                 addNewTicket();
                 break;
             case 2:
-                System.out.println("Chose 2");
                 showSeatMap();
                 break;
             case 3:
@@ -301,8 +299,8 @@ public class BookingSystem {
     private void showSeatMap() {
         String firstClassSeat = seatTaken("FIRST") ? "[X]" : "[F]"; // Ternary operator. If the seat is taken, show "[X]". Otherwise, show "[F]"
         String captainSeat = seatTaken("CAPTAIN") ? "[X]" : "[C]";
-
-        System.out.println("Steerage tickets available: " + (STEERAGE_CAPACITY - steerageBookings));
+        // I chose to show the how many tickets are available rather than how many were sold. I don't think a customer would care how many tickets we sold, but they might want to know how many are left. 
+        System.out.println("Steerage tickets available: " + (STEERAGE_CAPACITY - steerageBookings)); 
         System.out.println("Coach tickets available: " + (COACH_CAPACITY - coachBookings));
         System.out.println();
 
