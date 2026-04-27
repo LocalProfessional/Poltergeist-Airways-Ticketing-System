@@ -3,7 +3,10 @@
  * CS 2336
  *
  * Poltergeist Airways Ticketing System
- * The Main class starts the ticketing system.
+ * 
+ * Main simply creates a {@link BookingSystem} object and uses the
+ * {@link BookingSystem#run()} method. The majority of the program logic is
+ * shared between the {@link BookingSystem} and {@link SeatMap} classes.
  *
  * April 17th, 2026
  *
@@ -11,20 +14,8 @@
  */
 public class Main {
 
-    /**
-     * The Main constructor is private because this class only starts the program.
-     */
-    private Main() {
-    }
-
-    /**
-     * The main method creates a BookingSystem object and starts the program.
-     *
-     * @param args command line arguments, which are not used by this program
-     * @throws Exception if the program runs into an unexpected error
-     */
     public static void main(String[] args) throws Exception {
-        BookingSystem system = new BookingSystem();
+        BookingSystem system = new BookingSystem(); 
         system.run();
     }
 

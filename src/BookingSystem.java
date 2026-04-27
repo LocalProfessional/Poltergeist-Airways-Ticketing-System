@@ -1,13 +1,20 @@
 
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * The BookingSystem class controls the main ticketing workflow.
- * It handles the menu, passenger prompts, ticket creation, seat selection, and receipts.
+ * The BookingSystem class handles most of the ticketing workflow.
+ * 
+ * It displays the menu, collects passenger choices, creates the
+ * correct ticket type, handles paid options, assigns seats when required,
+ * stores purchased tickets, and prints the final receipt.
+ * 
+ * April 23rd, 2026
  */
+
 public class BookingSystem {
 
     private final Scanner scnr = new Scanner(System.in);
@@ -17,27 +24,15 @@ public class BookingSystem {
     private int coachBookings = 0;
     private final int STEERAGE_CAPACITY = 493;
     private final int COACH_CAPACITY = 200;
-    private final int BUSINESS_CAPACITY = 14;
-    private final int PREMIUM_CAPACITY = 28;
-    private final int FIRST_CAPACITY = 1;
-    private final int CAPTAIN_CAPACITY = 1;
     private boolean running = true;
 
-    /**
-     * The BookingSystem constructor creates a new booking system.
-     * The ticket list and seat map start empty when the program begins.
-     */
-    public BookingSystem() {
-    }
-
-    /**
-     * The run method keeps the program running until the user chooses to exit.
-     */
     public void run() {
 
         do {
             clrScreen();
             System.out.println("Thank you for choosing Poltergeist Airways!");
+            printDateAndTime();
+            System.out.println();
             mainMenu();
 
             if (running) {
@@ -48,26 +43,20 @@ public class BookingSystem {
 
     }
 
-    /**
-     * The clrScreen method clears the terminal screen.
-     */
     public void clrScreen() {
         System.out.println("\033[2J\033[1;1H");
     }
 
-    /**
-     * The printTime method prints the current time.
-     */
-    public void printTime() {
+    public void printDateAndTime() {
+        LocalDate today = LocalDate.now();
         LocalTime now = LocalTime.now();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("hh:mm a");
-        String theTime = now.format(formatter);
-        System.out.println(theTime);
+
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MMMM d, yyyy");
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("hh:mm a");
+        String dateAndTime = today.format(dateFormatter) + " - " + now.format(timeFormatter);
+        System.out.println(dateAndTime);
     }
 
-    /**
-     * The mainMenu method displays the main menu and sends the user to the selected option.
-     */
     public void mainMenu() {
         System.out.println("MAIN MENU");
         System.out.println("1. Book a flight"); // "Add a ticket"
@@ -91,9 +80,7 @@ public class BookingSystem {
     }
 
     /**
-     * The getMenuChoice method handles user input for mainMenu.
-     *
-     * @return the valid menu choice entered by the user
+     * Handles user input for mainMenu
      */
     public int getMenuChoice() {
         while (true) {
@@ -112,11 +99,6 @@ public class BookingSystem {
         }
     }
 
-    /**
-     * The addNewTicket method walks the user through buying a ticket.
-     * It creates the correct ticket type, handles options, assigns seats when needed,
-     * and stores the finished ticket.
-     */
     private void addNewTicket() {
         clrScreen();
         pickFlight();
@@ -153,6 +135,11 @@ public class BookingSystem {
                 return;
 
         }
+
+        if (soldOutBeforeOptions(newTicket)) {
+            return;
+        }
+
         pickOptions(newTicket);
 
         if (!pickSeat(newTicket)) {
@@ -170,20 +157,11 @@ public class BookingSystem {
         printReceipt(newTicket);
     }
 
-    /**
-     * The pause method waits for the user to press Enter before continuing.
-     */
     private void pause() {
         System.out.print("\nPress Enter to continue...");
         scnr.nextLine();
     }
 
-    /**
-     * The pickFlight method asks the user to pick a flight.
-     * Poltergeist Airways only has one flight, because passengers do not need choices.
-     *
-     * @return the selected flight number choice
-     */
     public int pickFlight() {
         System.out.print("\nEnter a destination to search your options: ");
         scnr.nextLine();// At Poltergeist Airways, we don't believe passengers like choice. That's why we only offer one flight, which is given no matter what is entered here.
@@ -205,11 +183,6 @@ public class BookingSystem {
         }
     }
 
-    /**
-     * The getClassChoice method asks the user which passenger class they want.
-     *
-     * @return the valid passenger class choice entered by the user
-     */
     public int getClassChoice() {
         while (true) {
             System.out.println("Please choose your travel class:");
@@ -234,11 +207,6 @@ public class BookingSystem {
         }
     }
 
-    /**
-     * The pickOptions method asks the user about each available option for the ticket.
-     *
-     * @param newTicket the ticket currently being purchased
-     */
     private void pickOptions(Ticket newTicket) {
         String[] options = newTicket.getOptions();
 
@@ -256,13 +224,6 @@ public class BookingSystem {
         }
     }
 
-    /**
-     * The pickSeat method assigns a seat when the selected passenger class has seating.
-     * It also makes sure the selected seat is allowed for the ticket class and not already taken.
-     *
-     * @param newTicket the ticket currently being purchased
-     * @return true if the ticket can continue being booked, and false if the class is sold out
-     */
     private boolean pickSeat(Ticket newTicket) {
 
         if (newTicket instanceof SteerageTicket || newTicket instanceof CoachTicket) {
@@ -275,6 +236,8 @@ public class BookingSystem {
                 return false;
             }
 
+            System.out.println("\nCurrent seat map:");
+            seatMap.showSeatMap(steerageBookings, coachBookings, STEERAGE_CAPACITY, COACH_CAPACITY);
             newTicket.setSeatCode("FIRST");
             return true;
         }
@@ -285,6 +248,8 @@ public class BookingSystem {
                 return false;
             }
 
+            System.out.println("\nCurrent seat map:");
+            seatMap.showSeatMap(steerageBookings, coachBookings, STEERAGE_CAPACITY, COACH_CAPACITY);
             newTicket.setSeatCode("CAPTAIN");
             return true;
         }
@@ -294,7 +259,7 @@ public class BookingSystem {
             return false;
         }
 
-        if(newTicket instanceof PremiumTicket && !seatMap.premiumSeatAvailable(newTicket)) {
+        if (newTicket instanceof PremiumTicket && !seatMap.premiumSeatAvailable()) {
             System.out.println("Sorry, Premium is sold out.");
             return false;
         }
@@ -308,11 +273,21 @@ public class BookingSystem {
 
             if (newTicket instanceof BusinessTicket && !seatMap.isBusinessSeat(chosenSeat)) {
                 System.out.println("Business passengers may only choose middle seats B or E.");
-            } else if (newTicket instanceof PremiumTicket && !seatMap.isPremiumSeat(chosenSeat, newTicket)) {
-                System.out.println("Premium passengers may only choose seats A, C, D or F unless they selected the Middle Seat option.");
+            } else if (newTicket instanceof PremiumTicket && !seatMap.isPremiumSeat(chosenSeat)) {
+                System.out.println("Premium passengers may only choose seats A, C, D, F, or a middle seat B or E for an additional fee.");
             } else if (seatMap.seatTaken(chosenSeat)) {
                 System.out.println("The seat you selected is taken. If you require assistance reading, please ask an associate for assistance.");
             } else {
+                if (newTicket instanceof PremiumTicket && seatMap.isMiddleSeat(chosenSeat)
+                        && !newTicket.getSelectedOptions().contains("Middle Seat")) {
+                    if (getYesOrNo("Middle seats are available for an additional $100. Add Middle Seat option?\nEnter Y or N: ")) {
+                        newTicket.addOption("Middle Seat");
+                    } else {
+                        System.out.println("Please choose an aisle or window seat.");
+                        continue;
+                    }
+                }
+
                 newTicket.setSeatCode(chosenSeat);
 
                 if (chosenSeat.equals("A5") || chosenSeat.equals("F5")) {
@@ -346,37 +321,53 @@ public class BookingSystem {
     }
 
     /**
-     * The printReceipt method prints the final ticket summary and total price.
+     * The soldOutBeforeOptions method catches cabins that are already fully sold out
+     * before asking a passenger about paid options.
      *
-     * @param newTicket the ticket that was just purchased
+     * @param newTicket the ticket class being purchased
+     * @return true if no ticket of this class can be sold
      */
-    private void printReceipt(Ticket newTicket) {
-    System.out.println("\nTicket Summary");
-    System.out.println("Class: " + newTicket.getPassengerClass());
-    System.out.println("Class price: $" + newTicket.getClassPrice());
-
-    System.out.println("\nSelected options:");
-    if (newTicket.getSelectedOptions().isEmpty()) {
-        System.out.println("None");
-    } else {
-        for (String option : newTicket.getSelectedOptions()) {
-            System.out.println(option + ": $100");
+    private boolean soldOutBeforeOptions(Ticket newTicket) {
+        if (newTicket instanceof FirstTicket && seatMap.seatTaken("FIRST")) {
+            System.out.println("Sorry, First is sold out.");
+            return true;
+        } else if (newTicket instanceof CaptainTicket && seatMap.seatTaken("CAPTAIN")) {
+            System.out.println("Sorry, Captain is sold out.");
+            return true;
+        } else if (newTicket instanceof BusinessTicket && !seatMap.businessSeatAvailable()) {
+            System.out.println("Sorry, Business is sold out.");
+            return true;
+        } else if (newTicket instanceof PremiumTicket && !seatMap.anyPremiumSeatAvailable()) {
+            System.out.println("Sorry, Premium is sold out.");
+            return true;
         }
+
+        return false;
     }
 
-    if (newTicket.getSeatCode() != null) {
-        System.out.println("\nSeat: " + newTicket.getSeatCode());
+    private void printReceipt(Ticket newTicket) {
+        System.out.println("\nTicket Summary");
+        System.out.println("Class: " + newTicket.getPassengerClass());
+        System.out.println("Class price: $" + newTicket.getClassPrice());
+
+        System.out.println("\nSelected options:");
+        if (newTicket.getSelectedOptions().isEmpty()) {
+            System.out.println("None");
+        } else {
+            for (String option : newTicket.getSelectedOptions()) {
+                System.out.println(option + ": $100");
+            }
+        }
+
+        if (newTicket.getSeatCode() != null) {
+            System.out.println("\nSeat: " + newTicket.getSeatCode());
+        }
+
+        System.out.println("\nMandatory fees:");
+        System.out.println("Boarding plane fee: $500");
+        System.out.println("Oxygen fee: $1000");
+        System.out.println("Value added tax: $1500");
+
+        System.out.println("\nTOTAL: $" + newTicket.calculateTotalPrice());
     }
-
-    System.out.println("\nMandatory fees:");
-    System.out.println("Boarding plane fee: $500");
-    System.out.println("Oxygen fee: $1000");
-    System.out.println("Value added tax: $1500");
-
-    System.out.println("\nTOTAL: $" + newTicket.calculateTotalPrice());
-}
-
-
-    
-
 }
