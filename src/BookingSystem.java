@@ -105,7 +105,7 @@ public class BookingSystem {
                     System.out.println("Please enter 1, 2, or 3.");
                 }
             } catch (NumberFormatException e) {
-                System.out.println("Can't you read? Choose 1, 2, or 3.\nAt Poltergeist Airways, we believe in excellent customer service.");
+                System.out.println("Invalid choice. Choose 1, 2, or 3.");
             }
         }
     }
@@ -160,7 +160,7 @@ public class BookingSystem {
         pickOptions(newTicket);
 
         if (!pickSeat(newTicket)) {
-            return; // For classes who don't get to pick seats
+            return; // Abort since no eligible seat was assigned
         }
 
         ticketsBooked.add(newTicket);
@@ -244,7 +244,7 @@ public class BookingSystem {
     private boolean pickSeat(Ticket newTicket) {
 
         if (newTicket instanceof SteerageTicket || newTicket instanceof CoachTicket) {
-            return true; // Those brokies don't need seats anyways
+            return true; // Steerage and Coach don't use any seats
         }
 
         if (newTicket instanceof FirstTicket) {
@@ -293,7 +293,7 @@ public class BookingSystem {
             } else if (newTicket instanceof PremiumTicket && !seatMap.isPremiumSeat(chosenSeat)) {
                 System.out.println("Premium passengers may only choose seats A, C, D, F, or a middle seat B or E for an additional fee.");
             } else if (seatMap.seatTaken(chosenSeat)) {
-                System.out.println("The seat you selected is taken. If you require assistance reading, please ask an associate for assistance.");
+                System.out.println("The seat you selected is reserved. Please choose another available seat.");
             } else {
                 if (newTicket instanceof PremiumTicket && seatMap.isMiddleSeat(chosenSeat)
                         && !newTicket.getSelectedOptions().contains("Middle Seat")) {
@@ -308,7 +308,7 @@ public class BookingSystem {
                 newTicket.setSeatCode(chosenSeat);
 
                 if (chosenSeat.equals("A5") || chosenSeat.equals("F5")) {
-                    System.out.println("DISCLAIMER: By sitting in this seat, you hereby agree to maintain good vibes. The passenger assumes liability in the event of a door plug blowing out. In such an event, it is the responsibility of the passenger, due to poor vibes.");
+                    System.out.println("Safety Notice: Seats A5 and F5 are adjacent to the aircraft's door plug area.");
                 }
 
                 return true;
